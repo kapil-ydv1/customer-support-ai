@@ -1,0 +1,26 @@
+I run [BUSINESS NAME], a [type of business, e.g. restaurant / clinic / coaching centre] in [CITY].
+
+Write a customer policy document that an AI support assistant will read to answer my customers. Cover these topics:
+- [opening hours]
+- [delivery / service area and charges]
+- [payment methods]
+- [cancellations]
+- [refunds and returns]
+- [bookings or appointments]
+- [current offers]
+- When a customer should be passed to a person
+
+Here are my real rules, in rough notes:
+[PASTE YOUR NOTES HERE. Bullet points are fine.]
+
+How to write it:
+- Short headings and bullet points. One rule per bullet.
+- Use exact numbers: ₹ amounts, minutes, days, km.
+- Do NOT invent anything. Where my notes don't give a detail, write [TO FILL] so I can add it.
+- Add a section "When we hand you to a person" (complaints, safety problems, large refunds, the customer asks for a person, the answer isn't in this document).
+- End with the contact email for support.
+- Plain English, no marketing language.
+
+Give me the full document, ready to paste into Google Docs or Word.
+
+(Practising without a real business? Replace "Do NOT invent anything" with "Invent realistic sample details and mark the document as FICTIONAL".)

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How RAG works: an interactive explainer</title>
+<meta name="description" content="RAG explained with a restaurant: a story, an animation of the 4 stages, a 3D meaning map and a quick quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0819;--card:#17132e;--card2:#1f1a3d;--line:rgba(255,255,255,.12);--ink:#f5f3ff;--mute:#b9b3d6;--dim:#8a84a8;
+  --violet:#8b6cff;--sky:#3db8ff;--mint:#2ee6a8;--amber:#ffc83d;--coral:#ff6b4a;--pink:#ff5fa2;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,rgba(139,108,255,.18),transparent 60%),radial-gradient(900px 500px at 100% 10%,rgba(61,184,255,.12),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:var(--sky)}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:6px;align-items:center;padding:10px 16px;background:rgba(11,8,25,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav b{font:800 15px var(--display);margin-right:8px}
+nav a{color:var(--mute);text-decoration:none;font:600 13px var(--body);padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav a:hover,nav a.on{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.06)}
+main{max-width:1060px;margin:0 auto;padding:24px 18px 80px}
+header.hero{padding:34px 0 10px}
+.eyebrow{display:inline-block;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin-bottom:10px}
+h1{font:800 clamp(34px,6vw,60px)/1.05 var(--display);margin:0 0 14px;letter-spacing:-.02em}
+h2{font:800 clamp(26px,4vw,38px)/1.1 var(--display);margin:0 0 8px;letter-spacing:-.01em}
+.grad{background:linear-gradient(90deg,var(--violet),var(--pink),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--mute);max-width:720px;margin:0}
+.note{font-size:13px;color:var(--dim)}
+section.part{margin-top:56px;padding-top:8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:760px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:600 14px var(--body);color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:rgba(255,255,255,.3)}
+button.on{background:linear-gradient(135deg,var(--violet),#6a4fe0);border-color:transparent}
+button.play{background:linear-gradient(135deg,var(--mint),var(--sky));color:#06231a;border-color:transparent}
+.tag{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font:800 14px var(--display);color:#0b0819;margin-right:6px;vertical-align:-6px}
+
+/* ---- story ---- */
+.story{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start;position:relative}
+.actor{position:relative;text-align:center;padding:18px 10px;border-radius:18px;background:var(--card2);border:2px solid var(--line);transition:border-color .4s,box-shadow .4s,transform .4s}
+.actor .em{font-size:46px;line-height:1}
+.actor b{display:block;font:800 18px var(--display);margin-top:6px}
+.actor small{display:block;color:var(--dim);font-size:13px}
+.actor .is{display:block;margin-top:8px;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+.actor.lit{border-color:var(--c,var(--mint));box-shadow:0 0 30px color-mix(in srgb,var(--c,var(--mint)) 35%,transparent);transform:translateY(-3px)}
+.bubble{min-height:116px;margin-top:16px;padding:16px 18px;border-radius:18px;background:#f4f2fb;color:#1d1a2e;font-size:17px;position:relative;transition:opacity .3s}
+.bubble small{display:block;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7a7590;margin-bottom:4px}
+.bubble .page{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:10px;background:#fff4d1;border-left:4px solid var(--amber);font-size:15px}
+.steps4{display:flex;gap:8px;flex-wrap:wrap}
+.steps4 button .k{font:800 13px var(--mono);margin-right:4px;opacity:.8}
+.bad{background:#ffe3e3}
+.map3{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.map3 div{padding:10px 12px;border-radius:14px;border:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.map3 b{color:var(--ink)}
+
+/* ---- everywhere ---- */
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.evc{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c)}
+.evc .em{font-size:34px}
+.evc h3{font:800 20px var(--display);margin:6px 0 10px}
+.evc .row{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;margin:8px 0;font-size:15px;color:var(--mute)}
+.evc .row .tag{width:22px;height:22px;font-size:12px;margin:0}
+.evc .row q{color:var(--ink)}
+.evc .ans{display:none}
+.evc.open .ans{display:grid}
+.evc .rev{margin-top:8px;font-size:13px;padding:7px 12px}
+.evc.open .rev{display:none}
+
+/* ---- pipeline ---- */
+.pipe{position:relative;height:460px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.shelf{position:absolute;top:4%;height:92%;width:23.4%;border-radius:16px;border:2px dashed transparent;transition:all .6s;opacity:0}
+.shelf span{position:absolute;top:8px;left:0;right:0;text-align:center;font:700 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.pipe.s3 .shelf,.pipe.s4 .shelf{opacity:1;border-color:color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent)}
+.pipe.s4 .shelf.hit{border-style:solid;border-color:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.pipe.s4 .shelf:not(.hit){opacity:.45}
+.chunk{position:absolute;width:21.4%;padding:10px 11px;border-radius:14px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--c);font-size:13.5px;line-height:1.35;transition:left .8s cubic-bezier(.3,.8,.2,1),top .8s cubic-bezier(.3,.8,.2,1),box-shadow .4s,opacity .4s}
+.chunk .nums{display:block;max-height:0;overflow:hidden;opacity:0;font:500 11px/1.4 var(--mono);color:var(--c);transition:all .5s}
+.pipe.s2 .chunk .nums,.pipe.s3 .chunk .nums,.pipe.s4 .chunk .nums{max-height:40px;opacity:1;margin-top:6px}
+.chunk .sc{position:absolute;top:-10px;right:-6px;padding:2px 8px;border-radius:999px;font:700 12px var(--mono);background:#3a3460;color:var(--mute);opacity:0;transition:opacity .4s}
+.pipe.s4 .chunk .sc{opacity:1}
+.pipe.s4 .chunk.top{box-shadow:0 0 0 2px var(--mint),0 0 24px rgba(46,230,168,.35)}
+.pipe.s4 .chunk.top .sc{background:var(--mint);color:#06231a}
+.pipe.s4 .chunk:not(.top){opacity:.55}
+.qbar{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:#f4f2fb;color:#1d1a2e;font-weight:600;opacity:.25;transition:opacity .4s}
+.qbar.on{opacity:1}
+.qbar .nums{font:500 12px var(--mono);color:#6a4fe0;margin-left:auto;white-space:nowrap}
+.cap{margin-top:12px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);min-height:76px}
+.cap b{color:var(--mint)}
+
+/* ---- 3D map ---- */
+.m3{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.cv{position:relative;border-radius:22px;background:radial-gradient(circle at 50% 50%,rgba(139,108,255,.12),transparent 70%),var(--card);border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:grab}
+.cv:active{cursor:grabbing}
+canvas{display:block;width:100%;height:440px}
+.cv .hint{position:absolute;left:12px;bottom:10px;font:600 12px var(--mono);color:var(--dim)}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qs button{text-align:left}
+.res{margin-top:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:15px}
+.res ol{margin:6px 0 0;padding-left:20px}.res li{margin:4px 0}
+.res .s{font:700 12px var(--mono);color:var(--mint)}
+.res .warn{color:var(--amber)}
+
+/* ---- keyword vs meaning ---- */
+.kvm{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kv{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.kv h3{font:800 19px var(--display);margin:0 0 4px}
+.kv .how{font-size:14px;color:var(--dim);margin:0 0 12px}
+.kv .out{min-height:90px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);font-size:15px}
+.kv.key{border-top:4px solid var(--coral)}.kv.mean{border-top:4px solid var(--mint)}
+mark{background:rgba(255,200,61,.3);color:inherit;border-radius:4px;padding:0 2px}
+.zero{font:800 28px var(--display);color:var(--coral)}
+
+/* ---- quiz ---- */
+.qz{display:flex;flex-direction:column;gap:14px}
+.qq{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.qq h3{font:700 17px var(--body);margin:0 0 10px}
+.qq .opts{display:flex;flex-direction:column;gap:8px}
+.qq .opts button{text-align:left}
+.qq button.ok{background:rgba(46,230,168,.18);border-color:var(--mint)}
+.qq button.no{background:rgba(255,107,74,.15);border-color:var(--coral)}
+.qq .why{display:none;margin-top:10px;font-size:14.5px;color:var(--mute)}
+.qq.done .why{display:block}
+.score{font:800 22px var(--display);color:var(--mint)}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+
+@media (max-width:760px){
+  .story,.ev,.kvm,.m3,.map3{grid-template-columns:1fr}
+  .story{grid-template-columns:repeat(3,1fr);gap:8px}
+  .actor{padding:12px 4px}.actor .em{font-size:34px}.actor b{font-size:15px}.actor small{font-size:11px}
+  .pipe{height:560px}
+  .chunk{font-size:11.5px;padding:8px 7px}
+  .chunk .nums{font-size:9.5px}
+  .shelf span{font-size:9.5px}
+  canvas{height:380px}
+}
+</style>
+</head>
+<body>
+<nav id="nav"><b>RAG, explained</b>
+  <a href="#story">1 · Story</a><a href="#everywhere">2 · Everywhere</a><a href="#stages">3 · 4 stages</a><a href="#map">4 · 3D map</a><a href="#words">5 · Words vs meaning</a><a href="#quiz">6 · Quiz</a>
+</nav>
+<main>
+<header class="hero">
+  <span class="eyebrow">be10x · Customer Support Agent with RAG</span>
+  <h1>How an AI agent <span class="grad">looks things up</span></h1>
+  <p class="lead">RAG means <b>R</b>etrieve, <b>A</b>ugment, <b>G</b>enerate. In plain words: <b>look it up first, then answer.</b> Click through each part below.</p>
+  <p class="note">All examples use <b>Saffron Table</b>, a made-up restaurant in Bengaluru, invented for practice.</p>
+</header>
+
+<!-- 1 STORY -->
+<section class="part" id="story">
+  <span class="eyebrow">Part 1 · The story</span>
+  <h2>The new waiter and the <span class="grad">recipe book</span></h2>
+  <p class="sub">It's a new waiter's first day. A guest asks something the waiter doesn't know. Watch what a good waiter does.</p>
+  <div class="panel">
+    <div class="steps4" id="stBtns">
+      <button data-s="0" class="on"><span class="k">0</span> The question</button>
+      <button data-s="1"><span class="tag" style="background:var(--sky)">R</span>Retrieve</button>
+      <button data-s="2"><span class="tag" style="background:var(--violet)">A</span>Augment</button>
+      <button data-s="3"><span class="tag" style="background:var(--mint)">G</span>Generate</button>
+      <button class="play" id="stPlay">▶ Play all</button>
+      <button id="stBad">What if the waiter guesses?</button>
+    </div>
+    <div class="story">
+      <div class="actor" id="aGuest" style="--c:var(--amber)"><div class="em">🙋</div><b>The guest</b><small>has a nut allergy</small><span class="is">= your customer</span></div>
+      <div class="actor" id="aWaiter" style="--c:var(--violet)"><div class="em">🧑‍💼</div><b>The new waiter</b><small>polite, quick, first day</small><span class="is">= the AI model</span></div>
+      <div class="actor" id="aBook" style="--c:var(--sky)"><div class="em">📖</div><b>The recipe book</b><small>every dish, every ingredient</small><span class="is">= your documents</span></div>
+    </div>
+    <div class="bubble" id="stBubble"></div>
+  </div>
+</section>
+
+<!-- 2 EVERYWHERE -->
+<section class="part" id="everywhere">
+  <span class="eyebrow">Part 2 · Same pattern everywhere</span>
+  <h2>You've seen RAG <span class="grad">many times</span></h2>
+  <p class="sub">Any good front desk works this way: take the question, check the record, then answer. Tap each card to see the answer.</p>
+  <div class="ev">
+    <div class="evc" style="--c:var(--sky)"><div class="em">🏨</div><h3>Hotel front desk</h3>
+      <div class="row"><span>💬</span><span><q>Is my room booked for 2 nights?</q></span></div>
+      <div class="row"><span class="tag" style="background:var(--sky)">R</span><span>Opens the <b>booking register</b> and finds your name.</span></div>
+      <div class="row ans"><span class="tag" style="background:var(--mint)">G</span><span><q>Yes: 14 to 16 March, check-out at 11 AM.</q></span></div>
+      <button class="rev">Show the answer</button></div>
+    <div class="evc" style="--c:var(--violet)"><div class="em">🏦</div><h3>Bank helpline</h3>
+      <div class="row"><span>💬</span><span><q>Why was ₹500 deducted?</q></span></div>
+      <div class="row"><span class="tag" style="background:var(--sky)">R</span><span>Pulls up <b>your account statement</b> and the bank's charges list.</span></div>
+      <div class="row ans"><span class="tag" style="background:var(--mint)">G</span><span><q>It's the yearly card fee, charged on 1 March.</q></span></div>
+      <button class="rev">Show the answer</button></div>
+    <div class="evc" style="--c:var(--mint)"><div class="em">🏥</div><h3>Clinic reception</h3>
+      <div class="row"><span>💬</span><span><q>Is the doctor in on Saturday?</q></span></div>
+      <div class="row"><span class="tag" style="background:var(--sky)">R</span><span>Checks <b>the doctor's schedule</b> for this week.</span></div>
+      <div class="row ans"><span class="tag" style="background:var(--mint)">G</span><span><q>Yes, 10 AM to 1 PM. Shall I book a slot?</q></span></div>
+      <button class="rev">Show the answer</button></div>
+  </div>
+  <p class="note" style="margin-top:12px">Nobody at these desks remembers everything. They know <b>where to look</b>. That's all RAG adds to an AI.</p>
+</section>
+
+<!-- 3 STAGES -->
+<section class="part" id="stages">
+  <span class="eyebrow">Part 3 · What happens inside, in 4 stages</span>
+  <h2>From a PDF to <span class="grad">the right line</span></h2>
+  <p class="sub">When you upload Saffron Table's policy to Pinecone, these 4 things happen. Pinecone does all of it for you; this is just so you know what's going on.</p>
+  <div class="btns" id="pBtns">
+    <button data-p="1" class="on">1 · Cut into pieces</button>
+    <button data-p="2">2 · Turn into numbers</button>
+    <button data-p="3">3 · Store by meaning</button>
+    <button data-p="4">4 · Search</button>
+    <button class="play" id="pPlay">▶ Play all</button>
+  </div>
+  <div class="qbar" id="qbar">💬 "My food is very late. Can I get my money back?" <span class="nums">[0.71, 0.66, −0.12, …]</span></div>
+  <div class="pipe s1" id="pipe"></div>
+  <div class="cap" id="pCap"></div>
+</section>
+
+<!-- 4 3D MAP -->
+<section class="part" id="map">
+  <span class="eyebrow">Part 4 · The meaning map</span>
+  <h2>Similar meaning sits <span class="grad">close together</span></h2>
+  <p class="sub">Each dot is one piece of Saffron Table's policy, placed by its meaning. <b>Drag to turn the map.</b> Then pick a customer question and see which pieces are nearest.</p>
+  <div class="m3">
+    <div class="cv" id="cv"><canvas id="c3"></canvas><span class="hint">drag to rotate</span></div>
+    <div>
+      <div class="qs" id="qs"></div>
+      <div class="res" id="res">Pick a question above.</div>
+      <p class="note" style="margin-top:10px">Real systems use over 1,000 numbers per piece, not 3. We show 3 so you can see it. Want to see a real one? <a href="https://weaviate.io/assets/images/vector-search-c9852b39f62abb6122b2123e6d5f7ed5.jpg" target="_blank" rel="noopener">Weaviate's picture of a vector search</a> ("kitten" lands near "cat", far from "banana").</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 WORDS VS MEANING -->
+<section class="part" id="words">
+  <span class="eyebrow">Part 5 · Why "meaning" matters</span>
+  <h2>Customers don't use <span class="grad">your words</span></h2>
+  <p class="sub">The policy says "refund". The customer says "money back". Old keyword search looks for the same words. Meaning search looks for the same idea.</p>
+  <div class="btns" id="kBtns"></div>
+  <div class="kvm">
+    <div class="kv key"><h3>Keyword search</h3><p class="how">Looks for the exact words</p><div class="out" id="kOut"></div></div>
+    <div class="kv mean"><h3>Meaning search (RAG)</h3><p class="how">Looks for the same idea</p><div class="out" id="mOut"></div></div>
+  </div>
+</section>
+
+<!-- 6 QUIZ -->
+<section class="part" id="quiz">
+  <span class="eyebrow">Part 6 · Quick quiz</span>
+  <h2>Three questions. <span class="grad">Got it?</span></h2>
+  <div class="qz" id="qz"></div>
+  <p class="score" id="qScore"></p>
+</section>
+
+<footer>Made for the be10x workshop "Customer Support Agent with RAG" with Kapil Yadav. Saffron Table and all its details are fictional. <a href="../">Back to the course site</a></footer>
+</main>
+
+<script>
+/* ---------- 1 story ---------- */
+(function(){
+  const S=[
+    {lit:['aGuest'],who:'Guest',t:'"Is the <b>malai kofta</b> nut-free? I have a nut allergy."<br><span style="color:#7a7590">The waiter doesn\'t know. It\'s day one.</span>'},
+    {lit:['aWaiter','aBook'],who:'R · Retrieve',t:'The waiter goes to the <b>recipe book</b> and opens the malai kofta page.<br><span class="page">Malai kofta: paneer, potato, <b>cashew paste</b>, cream.</span>'},
+    {lit:['aWaiter'],who:'A · Augment',t:'Now the waiter holds <b>two things together</b>: the guest\'s question <b>+</b> the right page. Nothing from memory, nothing guessed.'},
+    {lit:['aWaiter','aGuest'],who:'G · Generate',t:'"Sorry, it isn\'t: the sauce has <b>cashew paste</b>. Since you have an allergy, let me ask the chef which dishes are safe for you."'}
+  ];
+  const bub=document.getElementById('stBubble'),btns=[...document.querySelectorAll('#stBtns [data-s]')];
+  let timer=null;
+  function show(i){btns.forEach(b=>b.classList.toggle('on',+b.dataset.s===i));
+    ['aGuest','aWaiter','aBook'].forEach(id=>document.getElementById(id).classList.toggle('lit',S[i].lit.includes(id)));
+    bub.classList.remove('bad');bub.innerHTML='<small>'+S[i].who+'</small>'+S[i].t}
+  btns.forEach(b=>b.onclick=()=>{clearInterval(timer);show(+b.dataset.s)});
+  document.getElementById('stPlay').onclick=()=>{clearInterval(timer);let i=0;show(0);timer=setInterval(()=>{i++;if(i>3){clearInterval(timer);return}show(i)},3800)};
+  document.getElementById('stBad').onclick=()=>{clearInterval(timer);btns.forEach(b=>b.classList.remove('on'));
+    ['aGuest','aWaiter','aBook'].forEach(id=>document.getElementById(id).classList.toggle('lit',id==='aWaiter'));
+    bub.classList.add('bad');bub.innerHTML='<small>No book · the waiter guesses</small>"Yes, it\'s just paneer and cream!" 😬<br><span style="color:#7a7590">Sounds confident. It\'s wrong, and for an allergy it\'s dangerous. This is plain ChatGPT answering about <b>your</b> business without your documents.</span>'};
+  show(0);
+})();
+
+/* ---------- 2 everywhere ---------- */
+document.querySelectorAll('.evc').forEach(c=>{c.querySelector('.rev').onclick=()=>c.classList.add('open')});
+
+/* ---------- 3 pipeline ---------- */
+(function(){
+  const CL={del:['Delivery','var(--sky)'],ref:['Refunds','var(--coral)'],menu:['Menu & allergies','var(--amber)'],book:['Bookings & offers','var(--violet)']};
+  const ORDER=['del','ref','menu','book'];
+  // document order (stage 1), cluster, numbers, score for the question
+  const C=[
+    {t:'Free delivery on orders of ₹799 and above',c:'del',n:'[0.62, 0.18, 0.40, …]',s:.31},
+    {t:'Malai kofta contains cashew',c:'menu',n:'[−0.71, −0.05, 0.22, …]',s:.06},
+    {t:'More than 60 min late → you can choose a full refund',c:'ref',n:'[0.69, 0.71, −0.10, …]',s:.92},
+    {t:'Tables for up to 10 guests',c:'book',n:'[−0.08, −0.66, −0.52, …]',s:.11},
+    {t:'Delivery usually takes 35–45 minutes',c:'del',n:'[0.66, 0.39, 0.12, …]',s:.58},
+    {t:'FIRST15: 15% off your first order',c:'book',n:'[0.12, −0.58, −0.70, …]',s:.19},
+    {t:'Jain versions of 4 dishes',c:'menu',n:'[−0.64, −0.30, 0.05, …]',s:.04},
+    {t:'Missing item? Report within 1 hour with a photo',c:'ref',n:'[0.55, 0.74, 0.08, …]',s:.71}
+  ];
+  const pipe=document.getElementById('pipe');
+  ORDER.forEach((k,i)=>{const d=document.createElement('div');d.className='shelf';d.dataset.c=k;d.style.left=(1.6+i*24.6)+'%';d.style.setProperty('--c',CL[k][1]);d.innerHTML='<span>'+CL[k][0]+'</span>';pipe.appendChild(d)});
+  const els=C.map(x=>{const d=document.createElement('div');d.className='chunk';d.style.setProperty('--c',CL[x.c][1]);d.innerHTML=x.t+'<span class="nums">'+x.n+'</span><span class="sc">'+x.s.toFixed(2)+'</span>';pipe.appendChild(d);return d});
+  const top3=C.map((x,i)=>[x.s,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+  top3.forEach(i=>els[i].classList.add('top'));
+  const CAP={
+    1:'<b>Cut into pieces.</b> The policy is cut into small pieces ("chunks"), a few lines each. Small pieces mean the AI later gets only the part that matters, not the whole document.',
+    2:'<b>Turn into numbers.</b> An "embedding model" turns each piece into a long list of numbers that captures its <i>meaning</i>. Look: the two refund pieces get similar numbers, because they mean similar things.',
+    3:'<b>Store by meaning.</b> The pieces and their numbers are saved in a vector database (Pinecone). Pieces with similar numbers end up close together, like books on the same shelf.',
+    4:'<b>Search.</b> The customer\'s question is turned into numbers too, then compared with every piece. The closest 3 (scores in green) go to the AI <b>together with the question</b>: that\'s the A in RAG. The AI then writes the answer: the G.'};
+  let timer=null;
+  function place(st){pipe.className='pipe s'+st;
+    document.querySelectorAll('#pBtns [data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===st));
+    document.getElementById('qbar').classList.toggle('on',st===4);
+    pipe.querySelectorAll('.shelf').forEach(s=>s.classList.toggle('hit',s.dataset.c==='ref'));
+    const seen={};
+    C.forEach((x,i)=>{let l,t;
+      if(st<=2){l=2.6+(i%4)*24.6;t=(i<4?6:52)}
+      else{const col=ORDER.indexOf(x.c);seen[x.c]=(seen[x.c]||0)+1;l=2.6+col*24.6;t=(seen[x.c]===1?14:54)}
+      els[i].style.left=l+'%';els[i].style.top=t+'%'});
+    document.getElementById('pCap').innerHTML=CAP[st]}
+  document.querySelectorAll('#pBtns [data-p]').forEach(b=>b.onclick=()=>{clearInterval(timer);place(+b.dataset.p)});
+  document.getElementById('pPlay').onclick=()=>{clearInterval(timer);let s=1;place(1);timer=setInterval(()=>{s++;if(s>4){clearInterval(timer);return}place(s)},4200)};
+  place(1);
+})();
+
+/* ---------- 4 3D meaning map ---------- */
+(function(){
+  const COL={del:'#3db8ff',ref:'#ff6b4a',menu:'#ffc83d',book:'#8b6cff'};
+  const NAME={del:'Delivery',ref:'Refunds',menu:'Menu & allergies',book:'Bookings & offers'};
+  const P=[
+    ['Free delivery from ₹799','del',1.15,0.55,0.35],['Delivery in 35–45 min','del',0.75,0.75,-0.35],['We deliver within 7 km','del',1.25,-0.05,-0.25],
+    ['60+ min late → full refund','ref',0.0,1.25,0.55],['20+ min late → ₹100 voucher','ref',0.55,1.05,-0.05],['Missing item: report in 1 hour','ref',-0.4,0.85,0.75],
+    ['Malai kofta has cashew','menu',-1.15,-0.35,0.5],['Shahi paneer has nuts','menu',-0.9,0.25,0.75],['Jain versions of 4 dishes','menu',-0.85,-0.6,-0.25],
+    ['Tables for up to 10','book',-0.1,-0.95,-0.45],['FIRST15: 15% off','book',0.6,-0.6,-1.05],['Parties: 48 h notice','book',-0.25,-1.15,-1.05]];
+  const Q=[
+    ['My food is very late. Can I get my money back?',0.15,1.2,0.4],
+    ['Does the kofta have nuts?',-1.2,-0.2,0.55],
+    ['Is delivery free?',1.2,0.5,0.3],
+    ['Table for 8 on Saturday?',-0.05,-1.0,-0.5],
+    ['Do you serve sushi?',0.0,0.0,1.6]];
+  const cv=document.getElementById('c3'),box=document.getElementById('cv'),ctx=cv.getContext('2d');
+  let yaw=.6,pitch=-.35,drag=null,auto=true,q=null,W=0,H=0,dpr=1;
+  function size(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    let X=x*cy+z*sy,Z=-x*sy+z*cy;let Y=y*cp-Z*sp;Z=y*sp+Z*cp;const f=3.2/(3.2+Z),s=Math.min(W,H)*.30;
+    return {x:W/2+X*s*f,y:H/2-Y*s*f,z:Z,f}}
+  function near(qq){return P.map(p=>{const d=Math.hypot(p[2]-qq[1],p[3]-qq[2],p[4]-qq[3]);return {p,d,s:Math.max(.05,1-d/2.4)}}).sort((a,b)=>a.d-b.d).slice(0,3)}
+  function label(t,x,y,c,bold,r){ctx.font=(bold?'700 13px ':'500 12px ')+'Inter,system-ui,sans-serif';const w=ctx.measureText(t).width;
+    if(x+w>W-6)x=x-w-2*(r||8)-8;if(x<4)x=4;
+    ctx.fillStyle='rgba(11,8,25,.75)';ctx.fillRect(x-3,y-11,w+6,16);ctx.fillStyle=c;ctx.fillText(t,x,y+1)}
+  function draw(){ctx.clearRect(0,0,W,H);
+    // axes
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+    [[[-1.4,0,0],[1.4,0,0]],[[0,-1.4,0],[0,1.4,0]],[[0,0,-1.4],[0,0,1.4]]].forEach(([a,b])=>{const A=proj(...a),B=proj(...b);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()});
+    // cluster names
+    Object.keys(NAME).forEach(k=>{const ps=P.filter(p=>p[1]===k);const c=[0,1,2].map(j=>ps.reduce((s,p)=>s+p[2+j],0)/ps.length*1.5);const pr=proj(...c);
+      ctx.font='700 12px "JetBrains Mono",monospace';ctx.fillStyle=COL[k];ctx.globalAlpha=.8;const tw=ctx.measureText(NAME[k].toUpperCase()).width;ctx.fillText(NAME[k].toUpperCase(),Math.max(4,Math.min(W-tw-4,pr.x-tw/2)),pr.y);ctx.globalAlpha=1});
+    const items=P.map(p=>({p,pr:proj(p[2],p[3],p[4])}));
+    let nn=q?near(q):[];
+    if(q){const qp=proj(q[1],q[2],q[3]);
+      nn.forEach(n=>{const pp=proj(n.p[2],n.p[3],n.p[4]);ctx.strokeStyle=n.s>=.6?'rgba(46,230,168,.9)':'rgba(255,200,61,.6)';ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(qp.x,qp.y);ctx.lineTo(pp.x,pp.y);ctx.stroke();ctx.setLineDash([])})}
+    items.sort((a,b)=>b.pr.z-a.pr.z).forEach(({p,pr})=>{const r=7*pr.f;ctx.beginPath();ctx.arc(pr.x,pr.y,r,0,7);ctx.fillStyle=COL[p[1]];ctx.shadowColor=COL[p[1]];ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+      const hit=nn.some(n=>n.p===p);if(!q||hit)label(p[0],pr.x+r+4,pr.y+4,hit?'#fff':'#cfc9ea',hit,r)});
+    if(q){const qp=proj(q[1],q[2],q[3]);ctx.beginPath();ctx.arc(qp.x,qp.y,9,0,7);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;label('❓ your question',qp.x+12,qp.y+4,'#fff',true,9)}}
+  function loop(){if(auto&&!drag)yaw+=.0035;draw();requestAnimationFrame(loop)}
+  box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);auto=false});
+  box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.01;pitch=Math.max(-1.3,Math.min(1.3,drag.pitch+(e.clientY-drag.y)*.01))});
+  box.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>{if(!drag)auto=true},2500)});
+  const qs=document.getElementById('qs'),res=document.getElementById('res');
+  Q.forEach(qq=>{const b=document.createElement('button');b.textContent='💬 '+qq[0];b.onclick=()=>{q=qq;qs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    const nn=near(qq),best=nn[0].s;
+    res.innerHTML='<b>Nearest pieces</b><ol>'+nn.map(n=>'<li>'+n.p[0]+' <span class="s">'+n.s.toFixed(2)+'</span></li>').join('')+'</ol>'+
+      (best<.6?'<p class="warn">Nothing is really close (best score '+best.toFixed(2)+'). The documents don\'t cover this. A good bot says: <b>"I don\'t have that information."</b></p>':'<p>These pieces go to the AI with the question. Score near 1 = very similar meaning.</p>')};qs.appendChild(b)});
+  addEventListener('resize',size);size();loop();
+})();
+
+/* ---------- 5 keyword vs meaning ---------- */
+(function(){
+  const E=[
+    {q:'Can I get my money back?',kw:'money back',m:['<mark>Refunds</mark>: more than 60 minutes late → you can choose a full refund','Refunds go to UPI or card in 3–5 working days']},
+    {q:'Can I bring 9 friends for dinner?',kw:'friends',m:['Book on the website for up to <mark>10 guests</mark>','Friday and Saturday dinner for 6 or more guests: ₹500 deposit']},
+    {q:'The food took forever to come.',kw:'forever',m:['Usual delivery time: <mark>35 to 45 minutes</mark>','More than 20 minutes late → ₹100 voucher']}];
+  const kb=document.getElementById('kBtns'),ko=document.getElementById('kOut'),mo=document.getElementById('mOut');
+  function show(i){kb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));const e=E[i];
+    ko.innerHTML='Looks for "<b>'+e.kw+'</b>" in the policy…';mo.innerHTML='Looks for pieces that <b>mean</b> the same…';
+    setTimeout(()=>{ko.innerHTML='<span class="zero">0 results</span><br>The policy never uses the words "'+e.kw+'". The bot would say it can\'t help.'},700);
+    setTimeout(()=>{mo.innerHTML='<b style="color:var(--mint)">Found:</b><ul style="margin:6px 0 0;padding-left:18px">'+e.m.map(x=>'<li>'+x+'</li>').join('')+'</ul>'},1100)}
+  E.forEach((e,i)=>{const b=document.createElement('button');b.textContent='💬 "'+e.q+'"';b.onclick=()=>show(i);kb.appendChild(b)});
+  show(0);
+})();
+
+/* ---------- 6 quiz ---------- */
+(function(){
+  const Z=[
+    {q:'What does the R (Retrieve) step do?',o:['Rewrites the answer to sound nicer','Finds the right part of your documents','Reminds the customer later'],a:1,w:'Retrieve = find the right piece first. Like the waiter opening the recipe book.'},
+    {q:'A customer asks "Do you serve sushi?" and the documents never mention sushi. What should a good RAG bot do?',o:['Guess, based on other restaurants','Say it doesn\'t have that information, and offer a person','Invent a sushi dish to be helpful'],a:1,w:'Nothing in the documents is close, so it must not guess. Remember the Air Canada case.'},
+    {q:'Why are the pieces turned into numbers?',o:['To lock them with a password','So the computer can find pieces with a similar meaning','To make the file smaller'],a:1,w:'Numbers let the computer measure "how close in meaning" two texts are, even with different words.'}];
+  const box=document.getElementById('qz');let right=0,done=0;
+  Z.forEach(z=>{const d=document.createElement('div');d.className='qq';d.innerHTML='<h3>'+z.q+'</h3><div class="opts"></div><p class="why">'+z.w+'</p>';
+    z.o.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(d.classList.contains('done'))return;d.classList.add('done');
+      b.classList.add(i===z.a?'ok':'no');d.querySelectorAll('button')[z.a].classList.add('ok');if(i===z.a)right++;done++;
+      if(done===Z.length)document.getElementById('qScore').textContent=right+' / '+Z.length+(right===Z.length?' · You\'ve got RAG. 🎉':' · Scroll up and replay the animation.')};
+      d.querySelector('.opts').appendChild(b)});box.appendChild(d)});
+})();
+
+/* ---------- nav highlight ---------- */
+(function(){const links=[...document.querySelectorAll('nav a')];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section.part').forEach(s=>io.observe(s))})();
+</script>
+</body>
+</html>

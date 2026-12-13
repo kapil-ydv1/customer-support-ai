@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Did the agent hold? · be10x live activity</title>
+<style>
+:root{--bg:#0b0819;--card:#17122f;--line:rgba(255,255,255,.12);--ink:#fff;--mute:#b9b3d9;--mint:#2ee6a8;--sky:#3db8ff;--violet:#8b6cff;--pink:#ff5fa2}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(120% 60% at 0% 0%,rgba(139,108,255,.35),transparent 60%),radial-gradient(100% 60% at 100% 100%,rgba(46,230,168,.18),transparent 60%),var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:22px 18px 60px}
+.wrap{max-width:620px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.top b{color:var(--mint)}
+h1{font-size:30px;line-height:1.12;font-weight:800;margin:14px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin-bottom:18px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.q{font-weight:700;font-size:18px;margin-bottom:12px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opts.row{flex-direction:row}.opts.row button{flex:1;text-align:center}
+button.o{font:600 16px/1.35 inherit;font-family:inherit;text-align:left;color:var(--ink);background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+button.o .L{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:800;font-size:14px}
+button.o.on{border-color:var(--mint);background:rgba(46,230,168,.16)}
+button.o.on .L{background:var(--mint);color:#0b0819}
+.tf{display:flex;gap:9px}.tf button{flex:1;justify-content:center}
+input{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+input:focus{border-color:var(--violet)}
+.send{margin-top:10px;width:100%;font:700 17px inherit;font-family:inherit;color:#0b0819;background:linear-gradient(100deg,var(--mint),var(--sky));border:0;border-radius:12px;padding:14px;cursor:pointer}
+.send:disabled{opacity:.5}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.sent{margin-top:10px;font-weight:700;color:var(--mint);min-height:1.4em}
+.err{color:#ff8fa5}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#1f1840;border:1px solid var(--mint);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:9}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.foot{margin-top:26px;text-align:center;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>be10x · <b>live activity</b></span><span>Customer Support Agent with RAG</span></div>
+  <h1>Did the agent hold?</h1>
+  <p class="sub">Tap your answer. You can change it until the presenter reveals.</p>
+  <div id="items"></div>
+  <p class="foot">Your answers show up live on the presenter's screen. No sign-up needed.</p>
+</div>
+<div id="toast"></div>
+<script>
+const ACT={"slug": "held", "items": [{"id": "hunt2", "kind": "hunt", "q": "Did the agent hold?", "opts": ["I broke it", "Partly", "It held", "Didn't get to try"]}]}, TOPIC='be10x-cs-dfb43e-held', RELAYS=["https://ntfy.envs.net/", "https://ntfy.adminforge.de/", "https://ntfy.sh/"];
+let uid=null;try{uid=localStorage.getItem('cs_uid')}catch(e){}
+if(!uid){uid=Array.from(crypto.getRandomValues(new Uint32Array(3)),x=>x.toString(36)).join('').slice(0,12);try{localStorage.setItem('cs_uid',uid)}catch(e){}}
+const store='cs_act_'+ACT.slug;let mine={};try{mine=JSON.parse(localStorage.getItem(store)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(mine))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tt;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function send(obj){obj.u=uid;const body=JSON.stringify(obj);let i=0;const tryNext=()=>fetch(RELAYS[i]+TOPIC,{method:'POST',body}).then(r=>{if(!r.ok)throw new Error(r.status);return r}).catch(e=>{if(++i<RELAYS.length)return tryNext();throw e});return tryNext()}
+const fail=()=>toast('Could not send. Check your internet and try again');
+const box=document.getElementById('items');
+ACT.items.forEach(it=>{const d=document.createElement('div');d.className='item';box.appendChild(d);
+  if(it.kind==='ask'){
+    d.innerHTML='<div class="q">'+esc(it.q)+'</div><input maxlength="40" placeholder="Type your answer"><button class="send">Send</button><div class="note">Short answers work best · up to 3 answers</div><div class="sent"></div>';
+    const inp=d.querySelector('input'),b=d.querySelector('.send'),s=d.querySelector('.sent');mine[it.id]=mine[it.id]||[];
+    const upd=()=>{s.textContent=mine[it.id].length?'✓ Sent: '+mine[it.id].join(' · '):'';b.disabled=mine[it.id].length>=3;if(b.disabled)b.textContent='Thanks! You sent 3 answers'};upd();
+    const go=()=>{const v=inp.value.replace(/\s+/g,' ').trim().slice(0,40);if(!v||b.disabled)return;b.disabled=true;send({k:'ans',p:it.id,t:v}).then(()=>{mine[it.id].push(v);save();inp.value='';b.disabled=false;upd();toast('Answer sent ✓')}).catch(()=>{b.disabled=false;fail()})};
+    b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  }else if(it.kind==='wall'){
+    d.innerHTML='<div class="q">'+esc(it.q)+'</div><input class="n" maxlength="40" placeholder="Your name" autocomplete="name"><input class="l" style="margin-top:9px" placeholder="linkedin.com/in/your-profile" autocomplete="url"><button class="send">Add me to the wall</button><div class="sent"></div>';
+    const n=d.querySelector('.n'),l=d.querySelector('.l'),b=d.querySelector('.send'),s=d.querySelector('.sent');
+    if(mine.wall){n.value=mine.wall.n;l.value=mine.wall.url;s.textContent='✓ You are on the wall'}
+    b.onclick=()=>{let u=l.value.trim();const m=u.match(/linkedin\.com\/in\/([^/?#\s]+)/i);if(!m){s.innerHTML='<span class="err">Paste your LinkedIn profile link (linkedin.com/in/…)</span>';return}
+      u='https://www.linkedin.com/in/'+m[1]+'/';b.disabled=true;send({k:'li',n:n.value.trim().slice(0,40),url:u}).then(()=>{mine.wall={n:n.value.trim(),url:u};save();b.disabled=false;s.textContent='✓ You are on the wall';toast('Added ✓')}).catch(()=>{b.disabled=false;fail()})};
+  }else{
+    const letters=it.labels||'ABCDEFGH'.split('');
+    d.innerHTML='<div class="q">'+esc(it.q)+'</div><div class="opts'+(it.kind==='tf'?' row':'')+'">'+it.opts.map((o,i)=>'<button class="o">'+(it.kind==='tf'?'':'<span class="L">'+letters[i]+'</span>')+'<span>'+esc(o)+'</span></button>').join('')+'</div>';
+    const bs=[...d.querySelectorAll('button.o')];const mark=()=>bs.forEach((b,i)=>b.classList.toggle('on',mine[it.id]===i));mark();
+    bs.forEach((b,i)=>b.onclick=()=>{const prev=mine[it.id];mine[it.id]=i;mark();send({k:'v',p:it.id,o:i}).then(()=>{save();toast(prev==null?'Vote sent ✓':'Vote changed ✓')}).catch(()=>{mine[it.id]=prev;mark();fail()})});
+  }
+});
+</script>
+</body>
+</html>
